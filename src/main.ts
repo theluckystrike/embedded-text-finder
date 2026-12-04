@@ -43,13 +43,18 @@ export default class EmbeddedTextFinderPlugin extends Plugin {
 		this.app.workspace.onLayoutReady(() => {
 			if (!this.active) return;
 			void pro.refresh();
-			this.registerInterval(window.setInterval(() => void pro.refresh(), 6 * 60 * 60 * 1000));
+			this.registerInterval(window.setInterval(() => {
+				if (!this.active) return;
+				void pro.refresh();
+			}, 6 * 60 * 60 * 1000));
 		});
 	}
 	onunload(): void {
 		this.active = false;
 		for (const modal of [...this.modals]) modal.close();
-		this.index.clear(); resetPro();
+		this.index.clear();
+		this.pro = null;
+		resetPro();
 	}
 	openSearch(activeOnly = false): FinderModal { const modal = new FinderModal(this, activeOnly); modal.open(); return modal; }
 	async saveSettings(): Promise<void> { await this.saveData(this.settings); }

@@ -3,6 +3,7 @@ import { DocumentIndex, parseDocument, searchable, type Region, type SearchStore
 
 /** Reject stale section ends so text from the next heading cannot enter a result. */
 export function validHeadingRange(text: string, start: number, end: number, heading: string, level: number): boolean {
+	if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end < start || end > text.length) return false;
 	const headings = [...searchable(text).matchAll(/^ {0,3}(#{1,6})[\t ]+([^\r\n]*)/gm)];
 	const current = headings.find((h) => h.index === start);
 	if (!current || current[1]!.length !== level || current[2]!.replace(/\s+#+\s*$/, '').trim() !== heading) return false;
@@ -12,6 +13,7 @@ export function validHeadingRange(text: string, start: number, end: number, head
 
 /** Check the complete ID, not a prefix of an ID changed since the cache was made. */
 function validBlockRange(text: string, start: number, end: number, id: string): boolean {
+	if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end < start || end > text.length) return false;
 	// The cache can end before a separate block-ID line. Read through the marker,
 	// but do not accept a prefix cut off by the old end offset.
 	const lineEnd = text.indexOf('\n', end);

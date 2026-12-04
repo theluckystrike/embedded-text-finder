@@ -14,8 +14,10 @@ export interface SearchOptions { folder: string; query: string; note?: string; c
 
 /** Mask examples and front matter with spaces. Keep offsets for source ranges. */
 export function searchable(text: string): string {
+	if (typeof text !== 'string' || text.length === 0) return '';
 	let fence = '';
-	let frontmatter = text.startsWith('---\n') || text.startsWith('---\r\n');
+	const stripped = text.startsWith('\uFEFF') ? text.slice(1) : text;
+	let frontmatter = stripped.startsWith('---\n') || stripped.startsWith('---\r\n');
 	let lineNumber = 0;
 	const lines = (text.match(/[^\n]*\n|[^\n]+$/g) ?? []);
 	const blocks = lines.map((line) => {
@@ -24,7 +26,7 @@ export function searchable(text: string): string {
 			if (index > 0 && /^(---|\.\.\.)\s*$/.test(line)) frontmatter = false;
 			return line.replace(/[^\r\n]/g, ' ');
 		}
-		const mark = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1];
+		const mark = (index === 0 ? /^\uFEFF? {0,3}(`{3,}|~{3,})/ : /^ {0,3}(`{3,}|~{3,})/).exec(line)?.[1];
 		if (fence) {
 			if (mark && mark[0] === fence[0] && mark.length >= fence.length && /^ {0,3}(`+|~+)\s*$/.test(line)) fence = '';
 			return line.replace(/[^\r\n]/g, ' ');
@@ -67,6 +69,7 @@ export function searchable(text: string): string {
 }
 
 export function parseDocument(text: string): Document {
+	if (typeof text !== 'string' || text.length === 0) return { text: '', body: '', embeds: [] };
 	const masked = searchable(text);
 	const embeds: Embed[] = [];
 	const re = /!\[\[([^\]\n]+)\]\]/g;
@@ -76,7 +79,9 @@ export function parseDocument(text: string): Document {
 		let slashes = 0;
 		for (let i = start - 1; i >= 0 && masked[i] === '\\'; i--) slashes++;
 		if (slashes % 2) continue;
-		embeds.push({ link: match[1]!.split('|')[0]!.trim(), start, end: re.lastIndex });
+		const link = match[1]!.split('|')[0]!.trim();
+		if (!link) continue;
+		embeds.push({ link, start, end: re.lastIndex });
 	}
 	const parts: string[] = [];
 	let offset = 0;
@@ -89,14 +94,15 @@ export function parseDocument(text: string): Document {
 }
 
 export function inFolder(path: string, folder: string): boolean {
-	const clean = folder.replace(/^\/+|\/+$/g, '');
-	return !clean || path.startsWith(`${clean}/`);
+	const normPath = (typeof path === 'string' ? path : '').replace(/\\/g, '/').replace(/^\/+/, '');
+	const clean = (typeof folder === 'string' ? folder : '').replace(/\\/g, '/').replace(/^\/+|\/+$/g, '');
+	return !clean || normPath.startsWith(`${clean}/`);
 }
 
 /** Literal, case-sensitive search. Each source range has one result per container. A note path replaces the folder. */
 export async function search(store: SearchStore, options: SearchOptions): Promise<SearchResult> {
 	const result: SearchResult = { matches: [], diagnostics: [], scanned: 0, cancelled: false };
-	if (!options.query.trim()) return result;
+	if (typeof options.query !== 'string' || !options.query.trim()) return result;
 	const documents = new Map<string, Promise<Document>>();
 	const regions = new Map<string, Promise<Region | null>>();
 	const read = (path: string) => {
@@ -127,8 +133,9 @@ export async function search(store: SearchStore, options: SearchOptions): Promis
 			const region = subpath ? await regions.get(key) : { start: 0, end: doc.text.length };
 			if (options.cancelled?.()) { result.cancelled = true; return; }
 			if (!region) { report(path, path + subpath, 'Missing or stale section'); return; }
-			const start = Math.max(0, region.start);
-			const end = Math.min(doc.text.length, region.end);
+			const start = Math.max(0, Number.isFinite(region.start) ? region.start : 0);
+			const end = Math.min(doc.text.length, Number.isFinite(region.end) ? region.end : doc.text.length);
+			if (start >= end) return;
 			const body = doc.body;
 			const section = body.slice(start, end);
 			let hit = section.indexOf(options.query);
