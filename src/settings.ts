@@ -32,7 +32,23 @@ export class FinderSettingTab extends PluginSettingTab {
 		return [
 			{ name: 'Search scope', desc: 'Choose a folder and a literal, case-sensitive query in the search window. The search includes subfolders and follows Markdown embeds to depth two.' },
 			{ name: 'Local index', desc: 'Enable the Pro index in the search window. It keeps source text in memory and invalidates changed files. Closing Obsidian clears the index.' },
-			{ name: 'Pro catalog value', visible: () => !this.finder.pro || proNoticeKind(this.finder.pro) === 'pitch', render: (setting: Setting) => { setting.settingEl.empty(); renderProValueCard(setting.settingEl, { pluginId: 'embedded-text-finder', surface: 'settings', detail: PRO_UI.proSummary }); } }, ...(this.finder.pro ? sponsorsSettingItems(this.finder.pro, PRO_UI) : []),
+			{
+				name: 'Pro catalog value',
+				visible: () => !this.finder.pro || proNoticeKind(this.finder.pro) === 'pitch',
+				render: (setting: Setting) => {
+					setting.settingEl.empty();
+					renderProValueCard(setting.settingEl, {
+						pluginId: 'embedded-text-finder',
+						surface: 'settings',
+						detail: PRO_UI.proSummary,
+						proFeatures: [
+							'Save up to 50 named folder and query presets to rerun recurring embed searches',
+							'Turn on the incremental in-memory local index for faster repeat searches with automatic file invalidation',
+							'Export search results to a Markdown note with links to containing notes and heading or block sources',
+						],
+					});
+				},
+			}, ...(this.finder.pro ? sponsorsSettingItems(this.finder.pro, PRO_UI) : []),
 		];
 	}
 }
