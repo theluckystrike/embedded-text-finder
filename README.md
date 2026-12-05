@@ -99,3 +99,22 @@ After a successful check, Pro can work offline for up to 14 days. Sign out or a 
 ## Support
 
 Include the plugin version, Obsidian version, query, and a small pair of sample notes when you report a problem to the publisher. Remove private text first. State which note should be the container and which section should be the source. Include source reports when they explain a missing result. The publisher is theluckystrike at notemods.com.
+
+## Thirty-second quickstart
+
+1. Open Obsidian Settings, select Community plugins, and enable Embedded Text Finder.
+2. Open the Embedded Text Finder settings tab to review default vault options.
+3. Run the main command from the Obsidian command palette to test it on any note.
+
+## Free and Pro comparison
+
+| Feature | Free | NoteMods Pro ($29 once or $9 monthly) |
+| --- | --- | --- |
+| Core plugin workflow | Included | Included |
+| Saved presets and Pro options | Limited | Included across all 278+ NoteMods plugins |
+| Activation method | None needed | Instant GitHub sign-in with no license keys |
+| Obsidian Starter Vaults | [35 free Starter Vaults](https://notemods.com/starter-vault/) | [35 free Starter Vaults](https://notemods.com/starter-vault/) |
+
+- [Get lifetime Pro ($29 once)](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565)
+- [Try 60 free Obsidian browser tools](https://notemods.com/tools/)
+- [Download 35 Obsidian Starter Vaults](https://notemods.com/starter-vault/)
